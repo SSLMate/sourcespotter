@@ -39,15 +39,28 @@ import (
 )
 
 type vulnRow struct {
-	GoVersion   string       `sql:"goversion"`
-	CVEID       string       `sql:"cveid"`
-	ReleasedAt  time.Time    `sql:"released_at"`
-	GoID        sql.NullString `sql:"goid"`
-	PublishedAt sql.NullTime `sql:"published_at"`
+	GoVersion         string         `sql:"goversion"`
+	CVEID             string         `sql:"cveid"`
+	ReleasedAt        time.Time      `sql:"released_at"`
+	GoID              sql.NullString `sql:"goid"`
+	PublishedAt       sql.NullTime   `sql:"published_at"`
+	UnpublishedReason sql.NullString `sql:"unpublished_reason"`
 }
 
 func (v *vulnRow) IsPublished() bool {
 	return v.GoID.Valid
+}
+
+// IsExcused returns true if the vuln is not published but there is a
+// recorded reason why, meaning it should not count as unpublished.
+func (v *vulnRow) IsExcused() bool {
+	return !v.IsPublished() && v.UnpublishedReason.Valid
+}
+
+// IsPending returns true if the vuln is not published and there is no
+// recorded reason why.
+func (v *vulnRow) IsPending() bool {
+	return !v.IsPublished() && !v.UnpublishedReason.Valid
 }
 
 func (v *vulnRow) GoIDString() string {
@@ -116,7 +129,7 @@ type dashboard struct {
 func (d *dashboard) UnpublishedCount() int {
 	count := 0
 	for _, v := range d.Vulns {
-		if !v.IsPublished() {
+		if v.IsPending() {
 			count++
 		}
 	}
@@ -137,7 +150,7 @@ func loadDashboard(ctx context.Context) (*dashboard, error) {
 	dash := &dashboard{Domain: sourcespotter.Domain}
 
 	if err := dbutil.QueryAll(ctx, sourcespotter.DB, &dash.Vulns,
-		`SELECT goversion, cveid, released_at, goid, published_at
+		`SELECT goversion, cveid, released_at, goid, published_at, unpublished_reason
 		 FROM toolchain_vuln
 		 ORDER BY released_at ASC, goversion ASC, cveid`); err != nil {
 		return nil, err

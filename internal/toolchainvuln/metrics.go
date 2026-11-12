@@ -39,7 +39,7 @@ import (
 // vulnerability database.
 func Metrics(ctx context.Context) ([]*prom.Family, error) {
 	var rows []unpublishedVulnRow
-	if err := dbutil.QueryAll(ctx, sourcespotter.DB, &rows, `SELECT goversion, cveid, released_at FROM toolchain_vuln WHERE goid IS NULL ORDER BY released_at ASC, goversion ASC, cveid`); err != nil {
+	if err := dbutil.QueryAll(ctx, sourcespotter.DB, &rows, `SELECT goversion, cveid, released_at FROM toolchain_vuln WHERE goid IS NULL AND unpublished_reason IS NULL ORDER BY released_at ASC, goversion ASC, cveid`); err != nil {
 		return nil, fmt.Errorf("error querying unpublished toolchain vulns: %w", err)
 	}
 

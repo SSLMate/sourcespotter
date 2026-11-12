@@ -171,6 +171,7 @@ CREATE TABLE toolchain_vuln (
 	released_at	timestamptz NOT NULL,
 	goid		text,
 	published_at	timestamptz,
+	unpublished_reason text,	-- if non-NULL, explains why the vuln is not published, and it is not counted as unpublished
 
 	PRIMARY KEY (goversion, cveid)
 );

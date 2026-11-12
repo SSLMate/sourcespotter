@@ -70,7 +70,7 @@ func ServeUnpublishedAtom(w http.ResponseWriter, req *http.Request) {
 	if err := dbutil.QueryAll(ctx, sourcespotter.DB, &rows,
 		`SELECT goversion, cveid, released_at
 		 FROM toolchain_vuln
-		 WHERE goid IS NULL
+		 WHERE goid IS NULL AND unpublished_reason IS NULL
 		   AND released_at < $1
 		 ORDER BY released_at ASC, goversion ASC, cveid`,
 		time.Now().Add(-minAge)); err != nil {

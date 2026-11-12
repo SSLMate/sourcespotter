@@ -34,12 +34,14 @@
 			</thead>
 			<tbody>
 				{{ range .Vulns }}
-				<tr{{ if not .IsPublished }} class="unpublished"{{ end }}>
+				<tr{{ if .IsPending }} class="unpublished"{{ else if .IsExcused }} class="excused"{{ end }}>
 					<td><a href="{{ .ReleaseSearchLink }}">{{ .GoVersion }}</a></td>
 					<td><a href="{{ .CVELink }}">{{ .CVEID }}</a></td>
 					<td>
 						{{ if .IsPublished }}
 						<a href="{{ .GoVulnLink }}">{{ .GoIDString }}</a>
+						{{ else if .IsExcused }}
+						<a href="#" class="reason-link" title="{{ .UnpublishedReason.String }}" data-reason="{{ .UnpublishedReason.String }}" data-vuln="{{ .GoVersion }} {{ .CVEID }}">n/a</a>
 						{{ else }}
 						<em>pending</em>
 						{{ end }}
@@ -49,6 +51,8 @@
 					<td>
 						{{ if .IsPublished }}
 						{{ .LagTime }}
+						{{ else if .IsExcused }}
+						n/a
 						{{ else }}
 						<span class="pending-time">{{ .TimeSinceRelease }} ago</span>
 						{{ end }}
@@ -61,6 +65,22 @@
 				{{ end }}
 			</tbody>
 		</table>
+
+		<dialog id="reason-dialog">
+			<h3 id="reason-title"></h3>
+			<p id="reason-text"></p>
+			<form method="dialog"><button>Close</button></form>
+		</dialog>
+		<script>
+		document.querySelectorAll('.reason-link').forEach(function(link) {
+			link.addEventListener('click', function(e) {
+				e.preventDefault();
+				document.getElementById('reason-title').textContent = link.dataset.vuln + ' is not published';
+				document.getElementById('reason-text').textContent = link.dataset.reason;
+				document.getElementById('reason-dialog').showModal();
+			});
+		});
+		</script>
 	</section>
 
 	<section>
@@ -79,6 +99,7 @@
 			after the Go release. For unpublished vulnerabilities, it shows how long
 			the vulnerability has been pending.
 		</p>
+
 	</section>
 </main>
 
@@ -89,6 +110,15 @@
 	}
 	.unpublished a {
 		color: #900;
+	}
+	.excused {
+		color: #666;
+	}
+	#reason-dialog {
+		max-width: 40rem;
+	}
+	#reason-text {
+		white-space: pre-wrap;
 	}
 	.pending-time {
 		font-weight: bold;
