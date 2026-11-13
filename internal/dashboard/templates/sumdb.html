@@ -162,11 +162,12 @@
 			The cosignature attests to the following:
 		</p>
 		<ul>
-			<li>The STH is consistent with every STH that Source Spotter has previously cosigned.</li>
+			<li>Source Spotter has durably stored the STH, and will publish it, or a larger STH that is consistent (see below).</li>
 			<li>Every Go toolchain in the tree has been <a href="/toolchain/">verified to be reproducible</a> (excluding toolchains before Go 1.21, which did not support reproducibility).</li>
+			<li>The STH is consistent with every other STH that Source Spotter has cosigned.</li>
 		</ul>
 		<p>
-			To retrieve the latest STH that we've cosigned, <code>GET</code> <code>https://gossip.api.{{ $.Domain }}/<var>$GOSUMDB</var>+toolchain</code>,
+			To retrieve the largest STH that we've cosigned, <code>GET</code> <code>https://gossip.api.{{ $.Domain }}/<var>$GOSUMDB</var>+toolchain</code>,
 			for example <code><a href="https://gossip.api.{{ $.Domain }}/sum.golang.org+toolchain">https://gossip.api.{{ $.Domain }}/sum.golang.org+toolchain</a></code>.
 			The cosigned STH lags behind the largest verified STH while
 			newly published toolchains are being rebuilt.

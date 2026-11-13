@@ -148,8 +148,8 @@
 
 		<ul>
 			<li>
-				Toolchains prior to Go 1.21 are ignored by Source Spotter since they
-				are not reliably reproducible from source.
+				Toolchains prior to Go 1.21 (including the invalid version 1.9.2rc2) are
+				ignored by Source Spotter since they are not claimed to be reproducible from source.
 			</li>
 			<li>
 				Darwin binaries are not byte-for-byte reproducible, since they contain
