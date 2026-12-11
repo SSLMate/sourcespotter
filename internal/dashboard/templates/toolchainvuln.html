@@ -28,7 +28,7 @@
 					<th>CVE ID</th>
 					<th>GO ID</th>
 					<th>Released</th>
-					<th>Published</th>
+					<th>Published / Observed</th>
 					<th>Lag / Pending</th>
 				</tr>
 			</thead>
@@ -47,12 +47,7 @@
 						{{ end }}
 					</td>
 					<td>{{ .ReleasedAtString }}</td>
-					<td>
-						{{ .PublishedAtString }}
-						{{ if .IsBackdated }}
-						<br><span class="backdated" title="The vuln.go.dev record claims a publication date of {{ .ClaimedPublishedAtString }}, but Source Spotter did not observe it there until {{ .PublishedAtString }}.">backdated to {{ .ClaimedPublishedAtString }}</span>
-						{{ end }}
-					</td>
+					<td>{{ if .IsBackdated }}{{ .ClaimedPublishedAtString }} / {{ end }}{{ .PublishedAtString }}</td>
 					<td>
 						{{ if .IsPublished }}
 						{{ .LagTime }}
@@ -100,15 +95,12 @@
 			the GO ID and the time it was first observed there are recorded.
 		</p>
 		<p>
-			The "Published" column shows when Source Spotter first observed the vulnerability
-			in the database, not the publication date claimed by the database record.
-			If the claimed date is more than 24 hours earlier than the observation,
-			the entry is marked as backdated.
+			The "Published / Observed" column shows the publication time claimed in the database,
+			followed by the time Source Spotter first observed the database entry, if different.
 		</p>
 		<p>
-			The "Lag" column shows how long it took for the vulnerability to be published
-			after the Go release. For unpublished vulnerabilities, it shows how long
-			the vulnerability has been pending.
+			The "Lag" column shows the time between the Go release and the observation of the database entry
+			by Source Spotter. For unpublished vulnerabilities, it shows how long the vulnerability has been pending.
 		</p>
 
 	</section>
@@ -121,11 +113,6 @@
 	}
 	.unpublished a {
 		color: #900;
-	}
-	.backdated {
-		color: #c00;
-		font-size: 0.85em;
-		font-weight: bold;
 	}
 	.excused {
 		color: #666;
