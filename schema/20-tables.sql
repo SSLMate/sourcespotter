@@ -170,7 +170,8 @@ CREATE TABLE toolchain_vuln (
 	cveid		text NOT NULL,
 	released_at	timestamptz NOT NULL,
 	goid		text,
-	published_at	timestamptz,
+	published_at	timestamptz,	-- publication time claimed by the vuln.go.dev record (may be backdated)
+	observed_at	timestamptz,	-- when we first observed the vuln on vuln.go.dev (NULL for rows predating this column)
 	unpublished_reason text,	-- if non-NULL, explains why the vuln is not published, and it is not counted as unpublished
 
 	PRIMARY KEY (goversion, cveid)

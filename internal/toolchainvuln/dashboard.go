@@ -44,6 +44,7 @@ type vulnRow struct {
 	ReleasedAt        time.Time      `sql:"released_at"`
 	GoID              sql.NullString `sql:"goid"`
 	PublishedAt       sql.NullTime   `sql:"published_at"`
+	ObservedAt        sql.NullTime   `sql:"observed_at"`
 	UnpublishedReason sql.NullString `sql:"unpublished_reason"`
 }
 
@@ -74,7 +75,37 @@ func (v *vulnRow) ReleasedAtString() string {
 	return v.ReleasedAt.UTC().Format("2006-01-02")
 }
 
+// backdatedThreshold is how much earlier than our first observation a
+// vuln's claimed publication time must be for it to be flagged as backdated.
+const backdatedThreshold = 24 * time.Hour
+
+// effectivePublishedAt returns the time at which we first observed the
+// vuln on vuln.go.dev.  The publication time claimed by vuln.go.dev is not
+// used because it can be backdated.  For rows recorded before we tracked
+// observation time, the claimed publication time is all we have.
+func (v *vulnRow) effectivePublishedAt() sql.NullTime {
+	if v.ObservedAt.Valid {
+		return v.ObservedAt
+	}
+	return v.PublishedAt
+}
+
 func (v *vulnRow) PublishedAtString() string {
+	if t := v.effectivePublishedAt(); t.Valid {
+		return t.Time.UTC().Format("2006-01-02")
+	}
+	return ""
+}
+
+// IsBackdated returns true if the publication time claimed by vuln.go.dev
+// is more than 24 hours earlier than when we first observed the vuln there.
+func (v *vulnRow) IsBackdated() bool {
+	return v.PublishedAt.Valid && v.ObservedAt.Valid &&
+		v.ObservedAt.Time.Sub(v.PublishedAt.Time) > backdatedThreshold
+}
+
+// ClaimedPublishedAtString returns the publication date claimed by vuln.go.dev.
+func (v *vulnRow) ClaimedPublishedAtString() string {
 	if v.PublishedAt.Valid {
 		return v.PublishedAt.Time.UTC().Format("2006-01-02")
 	}
@@ -91,10 +122,11 @@ func (v *vulnRow) TimeSinceRelease() string {
 }
 
 func (v *vulnRow) LagTime() string {
-	if !v.PublishedAt.Valid {
+	published := v.effectivePublishedAt()
+	if !published.Valid {
 		return ""
 	}
-	duration := v.PublishedAt.Time.Sub(v.ReleasedAt)
+	duration := published.Time.Sub(v.ReleasedAt)
 	if duration < 0 {
 		// Published before release (already in vuln db)
 		return "pre-release"
@@ -150,7 +182,7 @@ func loadDashboard(ctx context.Context) (*dashboard, error) {
 	dash := &dashboard{Domain: sourcespotter.Domain}
 
 	if err := dbutil.QueryAll(ctx, sourcespotter.DB, &dash.Vulns,
-		`SELECT goversion, cveid, released_at, goid, published_at, unpublished_reason
+		`SELECT goversion, cveid, released_at, goid, published_at, observed_at, unpublished_reason
 		 FROM toolchain_vuln
 		 ORDER BY released_at ASC, goversion ASC, cveid`); err != nil {
 		return nil, err

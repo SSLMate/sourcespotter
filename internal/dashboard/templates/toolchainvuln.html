@@ -47,7 +47,12 @@
 						{{ end }}
 					</td>
 					<td>{{ .ReleasedAtString }}</td>
-					<td>{{ .PublishedAtString }}</td>
+					<td>
+						{{ .PublishedAtString }}
+						{{ if .IsBackdated }}
+						<br><span class="backdated" title="The vuln.go.dev record claims a publication date of {{ .ClaimedPublishedAtString }}, but Source Spotter did not observe it there until {{ .PublishedAtString }}.">backdated to {{ .ClaimedPublishedAtString }}</span>
+						{{ end }}
+					</td>
 					<td>
 						{{ if .IsPublished }}
 						{{ .LagTime }}
@@ -92,7 +97,13 @@
 		<p>
 			Every hour, Source Spotter checks <a href="https://vuln.go.dev/index/vulns.json">vuln.go.dev</a>
 			for any pending CVEs. When a CVE is published to the vulnerability database,
-			the GO ID and publication time are recorded.
+			the GO ID and the time it was first observed there are recorded.
+		</p>
+		<p>
+			The "Published" column shows when Source Spotter first observed the vulnerability
+			in the database, not the publication date claimed by the database record.
+			If the claimed date is more than 24 hours earlier than the observation,
+			the entry is marked as backdated.
 		</p>
 		<p>
 			The "Lag" column shows how long it took for the vulnerability to be published
@@ -110,6 +121,11 @@
 	}
 	.unpublished a {
 		color: #900;
+	}
+	.backdated {
+		color: #c00;
+		font-size: 0.85em;
+		font-weight: bold;
 	}
 	.excused {
 		color: #666;

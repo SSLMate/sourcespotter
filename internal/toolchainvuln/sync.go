@@ -219,7 +219,7 @@ func SyncVulnDatabase(ctx context.Context) error {
 		}
 
 		_, err := sourcespotter.DB.ExecContext(ctx,
-			`UPDATE toolchain_vuln SET goid = $1, published_at = $2
+			`UPDATE toolchain_vuln SET goid = $1, published_at = $2, observed_at = now()
 			 WHERE goversion = $3 AND cveid = $4`,
 			goID, published, vuln.GoVersion, vuln.CVEID)
 		if err != nil {
