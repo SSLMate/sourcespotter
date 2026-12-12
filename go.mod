@@ -9,11 +9,11 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/lambda v1.108.0
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.113.0
 	github.com/lib/pq v1.11.2
-	golang.org/x/mod v0.41.0
-	golang.org/x/sync v0.23.0
+	golang.org/x/mod v0.43.0
+	golang.org/x/sync v0.25.0
 	software.sslmate.com/src/certspotter v0.24.2
 	src.agwa.name/go-dbutil v0.9.0
-	src.agwa.name/go-listener v0.7.2
+	src.agwa.name/go-listener v0.7.3
 	src.agwa.name/go-util v0.12.1
 )
 
@@ -33,7 +33,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.43.0 // indirect
 	github.com/aws/aws-sdk-go-v2/service/sts v1.50.0 // indirect
 	github.com/aws/smithy-go v1.28.1 // indirect
-	golang.org/x/crypto v0.57.0 // indirect
-	golang.org/x/net v0.59.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )
